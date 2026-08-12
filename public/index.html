@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="AI-powered Lead Generation Tool - Scrape Google Maps, extract contacts, and generate cold outreach emails automatically.">
+  <title>Lead Gen | AI Lead Generation Tool</title>
+  <link rel="stylesheet" href="/css/style.css">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="app-header">
+      <div class="logo">
+        <div class="logo-icon">⚡</div>
+        <h1>Lead Gen</h1>
+      </div>
+      <p class="subtitle">AI-Powered Google Maps &amp; Web Lead Generation &amp; Outreach</p>
+    </header>
+
+    <!-- Main Grid -->
+    <div class="main-grid">
+      <!-- Left Panel: Form + Progress -->
+      <div class="left-panel">
+        <!-- Search Form -->
+        <div class="glass-card" id="form-card">
+          <div class="card-title">
+            <span class="icon green">🔍</span>
+            New Search
+          </div>
+          <form id="lead-form">
+            <div class="form-group">
+              <label class="form-label" for="myService">What service do you provide? (الخدمة اللي بتقدمها)</label>
+              <input
+                type="text"
+                class="form-input"
+                id="myService"
+                name="myService"
+                placeholder="e.g. Web Design, Graphic Design, SEO..."
+              >
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="searchTerm">Target Audience / Search Term (الجمهور المستهدف)</label>
+              <input
+                type="text"
+                class="form-input"
+                id="searchTerm"
+                name="searchTerm"
+                placeholder="e.g. dentists, real estate, restaurants..."
+                required
+              >
+            </div>
+            <div class="form-group">
+              <label class="form-label" for="location">What location/city you want to search?</label>
+              <input
+                type="text"
+                class="form-input"
+                id="location"
+                name="location"
+                placeholder="e.g. Cairo, Dubai, Riyadh..."
+                required
+              >
+            </div>
+            
+            <!-- Web Search Toggle -->
+            <div style="margin-bottom: 18px; padding: 14px; background: linear-gradient(135deg, rgba(0,210,255,0.08), rgba(128,0,255,0.08)); border-radius: var(--radius-sm); border: 1px solid rgba(0,210,255,0.25);">
+              <div style="display: flex; align-items: center; gap: 12px; margin-bottom: 10px;">
+                <label class="toggle-switch" for="enableWebSearch">
+                  <input type="checkbox" id="enableWebSearch" checked>
+                  <span class="toggle-slider"></span>
+                </label>
+                <div>
+                  <label class="form-label" for="enableWebSearch" style="margin-bottom: 0; font-size: 0.9rem; cursor: pointer;">🌐 Google Web Search (بحث في الويب)</label>
+                  <p style="font-size: 0.7rem; color: var(--text-muted); margin: 2px 0 0;">بيدور في جوجل العادي بجانب الخرائط عشان يلاقي شركات أكتر</p>
+                </div>
+              </div>
+              <div class="form-group" id="webMaxResultsGroup" style="margin-bottom: 0;">
+                <label class="form-label" style="font-size: 0.75rem;" title="أقصى عدد للنتائج من بحث الويب">Web Max Results (أقصى عدد نتائج الويب)</label>
+                <input type="number" class="form-input" id="webMaxResults" value="20" min="1" max="100" style="font-size: 0.85rem;">
+              </div>
+            </div>
+
+            <details style="margin-bottom: 18px; color: var(--text-secondary);">
+              <summary style="font-size: 0.85rem; font-weight: 500; cursor: pointer; user-select: none;">⚙️ Advanced Settings (إعدادات متقدمة)</summary>
+              <div style="padding: 16px; background: var(--bg-glass); border-radius: var(--radius-sm); margin-top: 10px; border: 1px solid var(--border-color); max-height: 400px; overflow-y: auto;">
+                
+                <!-- Text Inputs -->
+                <div class="form-group">
+                  <label class="form-label" title="لغة نتائج البحث المستخرجة (ar للعربي، en للإنجليزي)">Language (لغة البحث)</label>
+                  <input type="text" class="form-input" id="language" value="ar">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" title="أقصى عدد للأماكن اللي هيتم سحبها من جوجل ماب لكل بحث">Max Places (الحد الأقصى للأماكن)</label>
+                  <input type="number" class="form-input" id="maxCrawledPlacesPerSearch" value="10" min="1">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" title="أقصى عدد للصور اللي هتتسحب لكل مكان (0 يعني مفيش صور)">Max Images (الحد الأقصى للصور)</label>
+                  <input type="number" class="form-input" id="maxImages" value="0" min="0">
+                </div>
+                <div class="form-group">
+                  <label class="form-label" title="عدد السجلات لإثراء جهات الاتصال (لو حابب تفحص بعمق أكبر)">Max Leads Enrichment (إثراء جهات الاتصال)</label>
+                  <input type="number" class="form-input" id="maximumLeadsEnrichmentRecords" value="0" min="0">
+                </div>
+
+                <!-- Checkboxes -->
+                <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 10px;">
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="includeWebResults">
+                    <label class="form-label" for="includeWebResults" style="margin-bottom: 0; font-size: 0.75rem;" title="البحث عن نتائج الويب المرتبطة بالمكان">Web Results (نتائج الويب)</label>
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="scrapeContacts">
+                    <label class="form-label" for="scrapeContacts" style="margin-bottom: 0; font-size: 0.75rem;" title="محاولة سحب جهات اتصال إضافية من خرائط جوجل">Scrape Contacts (جهات اتصال)</label>
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="scrapeReviewsPersonalData" checked>
+                    <label class="form-label" for="scrapeReviewsPersonalData" style="margin-bottom: 0; font-size: 0.75rem;" title="سحب بيانات التقييمات والمراجعات (مهم عشان الإيميل)">Scrape Reviews (مراجعات)</label>
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="scrapeDirectories">
+                    <label class="form-label" for="scrapeDirectories" style="margin-bottom: 0; font-size: 0.75rem;" title="سحب بيانات من أدلة الشركات زي Yelp وغيرها">Scrape Directories (أدلة الشركات)</label>
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="scrapeImageAuthors">
+                    <label class="form-label" for="scrapeImageAuthors" style="margin-bottom: 0; font-size: 0.75rem;" title="سحب أسماء أصحاب الصور اللي اترفعوا للمكان">Image Authors (أصحاب الصور)</label>
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="scrapePlaceDetailPage">
+                    <label class="form-label" for="scrapePlaceDetailPage" style="margin-bottom: 0; font-size: 0.75rem;" title="الدخول على صفحة التفاصيل في خرائط جوجل لكل مكان (بيأبطء العملية بس بيجيب داتا أدق)">Place Details (تفاصيل المكان)</label>
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="scrapeTableReservationProvider">
+                    <label class="form-label" for="scrapeTableReservationProvider" style="margin-bottom: 0; font-size: 0.75rem;" title="معرفة مزود خدمة الحجز (زي OpenTable)">Table Reservation (حجوزات)</label>
+                  </div>
+                  <div class="form-group" style="display: flex; align-items: center; gap: 10px; margin-bottom: 5px;">
+                    <input type="checkbox" id="skipClosedPlaces">
+                    <label class="form-label" for="skipClosedPlaces" style="margin-bottom: 0; font-size: 0.75rem;" title="تخطي الأماكن اللي قفلت (Permanently Closed)">Skip Closed (تخطي المغلق)</label>
+                  </div>
+                </div>
+              </div>
+            </details>
+            <button type="submit" class="btn-primary" id="btn-generate">
+              🚀 Generate Leads
+            </button>
+          </form>
+        </div>
+
+        <!-- Progress Panel -->
+        <div class="glass-card progress-panel" id="progress-panel">
+          <div class="card-title">
+            <span class="icon purple">⚡</span>
+            Pipeline Progress
+          </div>
+          <div class="pipeline-status running" id="pipeline-status">
+            <div class="spinner"></div>
+            <span id="pipeline-status-text">Running...</span>
+          </div>
+          <div class="progress-steps" id="progress-steps">
+            <!-- Steps injected by JS -->
+          </div>
+        </div>
+      </div>
+
+      <!-- Right Panel: Leads Table -->
+      <div class="right-panel">
+        <!-- Stats Row -->
+        <div class="stats-row" id="stats-row">
+          <div class="stat-card">
+            <div class="stat-value" id="stat-total">—</div>
+            <div class="stat-label">Total Leads</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-processed">—</div>
+            <div class="stat-label">Processed</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-pending">—</div>
+            <div class="stat-label">Pending</div>
+          </div>
+          <div class="stat-card">
+            <div class="stat-value" id="stat-emails">—</div>
+            <div class="stat-label">Emails Found</div>
+          </div>
+        </div>
+
+        <!-- Leads Table -->
+        <div class="glass-card">
+          <div class="card-title">
+            <span class="icon pink">📋</span>
+            Leads
+          </div>
+
+          <div class="table-toolbar">
+            <input
+              type="text"
+              class="search-input"
+              id="search-leads"
+              placeholder="Search leads..."
+            >
+            <span class="leads-count" id="leads-count"></span>
+            <button class="btn-secondary" id="btn-refresh">↻ Refresh</button>
+            <button class="btn-secondary" id="btn-export">⬇ Export CSV</button>
+          </div>
+
+          <div class="table-wrapper" id="table-wrapper">
+            <div class="empty-state" id="empty-state">
+              <div class="empty-icon">📭</div>
+              <p>No leads yet. Start a new search above!</p>
+            </div>
+            <table class="leads-table" id="leads-table" style="display: none;">
+              <thead>
+                <tr>
+                  <th>#</th>
+                  <th>Title</th>
+                  <th>Category</th>
+                  <th>City</th>
+                  <th>Rating</th>
+                  <th>Phone</th>
+                  <th>Website</th>
+                  <th>Email</th>
+                  <th>Status</th>
+                </tr>
+              </thead>
+              <tbody id="leads-tbody">
+              </tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Lead Detail Modal -->
+  <div class="modal-overlay" id="modal-overlay">
+    <div class="modal-content" id="modal-content">
+      <div class="modal-header">
+        <h2 id="modal-title">Lead Details</h2>
+        <button class="modal-close" id="modal-close">✕</button>
+      </div>
+      <div id="modal-body">
+        <!-- Injected by JS -->
+      </div>
+    </div>
+  </div>
+
+  <!-- Socket.io (served by the server) -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="/js/app.js"></script>
+</body>
+</html>
